@@ -1,0 +1,17 @@
+[Unit]
+Description=Fett XCP-ng management DHCP recovery
+Documentation=https://docs.xcp-ng.org/networking/
+After=xapi-wait-init-complete.service xcp-networkd.service
+Wants=xapi-wait-init-complete.service
+ConditionHost=fett
+ConditionPathExists=/opt/xensource/bin/xe
+
+[Service]
+Type=oneshot
+Environment=FETT_RECOVERY_DELAY_SECONDS=15
+Environment=FETT_RECOVERY_VLAN=-1
+ExecStart=/usr/local/sbin/fett-dhcp-recovery --recover
+TimeoutStartSec=5min
+
+[Install]
+WantedBy=multi-user.target

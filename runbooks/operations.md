@@ -1,5 +1,31 @@
 # Operations
 
+## Fett physical-host DHCP recovery
+
+Fett uses untagged management on `eth1`, with the static address
+`192.168.2.4/24` and gateway `192.168.2.1` as verified on 2026-12-15.
+
+The boot-time unit waits for XAPI. The script checks the management PIF,
+IPv4 address, gateway reachability and carrier on the physical NIC.
+If the check fails again after 15 seconds, it rescans the physical NICs
+and requests DHCP on the untagged physical PIF when exactly one Ethernet
+PIF has carrier. Use the local console if the NIC selection is ambiguous.
+After hardware replacement look up the DHCP address in the router's
+leases before reconnecting via SSH.
+
+The tracked files match the versions installed as
+`/usr/local/sbin/fett-dhcp-recovery` and
+`/etc/systemd/system/fett-dhcp-recovery.service`.
+Check the live configuration before reinstalling them if the network has changed.
+
+```sh
+ssh root@fett '/usr/local/sbin/fett-dhcp-recovery --check'
+ssh root@fett 'systemctl show fett-dhcp-recovery.service -p UnitFileState -p Result -p ExecMainStatus -p ExecMainStartTimestamp'
+```
+
+The oneshot unit returns to `inactive (dead)` after a successful run.
+Use `Result=success` and the start timestamp to verify boot execution.
+
 ## Fett local Solo recovery (2026-11-25)
 
 The physical host is `root@100.109.20.74:22`. Only its local collector destination
